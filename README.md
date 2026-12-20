@@ -21,7 +21,13 @@ Project links:
 - Production PWA: https://dr-garcia-biol2401-resources.netlify.app/
 - Netlify project: https://app.netlify.com/projects/dr-garcia-biol2401-resources
 
-Production is deployed with the Netlify CLI. GitHub Actions builds and checks commits; automatic deployment from GitHub is not configured. To publish a later update from this folder with an authorized Netlify login:
+Netlify is connected directly to this repository. Each push to `main`, including a pull request merged into `main`, triggers a production build and publishes the result to the PWA URL above. The build runs `npm run build && npm run check`; failed builds do not replace the currently published site. GitHub Actions also checks pushes and pull requests independently.
+
+To update the PWA, edit the source files, commit, and push to `main`. You can also edit and commit files directly on GitHub. To update the resource list, edit the source Markdown named below; the Google Doc is not synchronized automatically.
+
+The connection uses a read-only repository deploy key and a GitHub push webhook. No Netlify API token is stored in the repository or in GitHub Actions. Production build settings are versioned in `netlify.toml`. Pull request branches are checked by GitHub Actions; the configured push webhook does not request pull request preview deployments.
+
+The Netlify CLI remains available for an explicit manual deployment with an authorized Netlify login:
 
 ```sh
 npm run build
@@ -31,7 +37,7 @@ npx netlify-cli deploy --prod --dir=dist --no-build --site=970f7b3c-80aa-4d68-b0
 
 Connect this folder's GitHub repository to Netlify. The included `netlify.toml` configures:
 
-- Build command: `npm run build`
+- Build command: `npm run build && npm run check`
 - Publish directory: `dist`
 - Node.js: 24
 
