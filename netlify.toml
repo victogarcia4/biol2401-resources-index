@@ -5,6 +5,10 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Preserve explicit HTML paths used by the offline catalog.
+[build.processing.html]
+  pretty_urls = false
+
 [[headers]]
   for = "/*"
   [headers.values]

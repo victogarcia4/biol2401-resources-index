@@ -14,6 +14,11 @@ self.addEventListener('fetch', event => {
     catch {
       const cached = await caches.match(event.request);
       if (cached) return cached;
+      // Some hosts expose HTML at extensionless URLs as well.
+      if (event.request.mode === 'navigate' && url.pathname.endsWith('/full-index')) {
+        const fullIndex = await caches.match('./full-index.html');
+        if (fullIndex) return fullIndex;
+      }
       if (event.request.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
       return Response.error();
     }
