@@ -4,7 +4,15 @@ import { source } from './catalog.mjs';
 import { parseCatalog, indexedLinks, renderFullIndex } from '../lib/catalog.mjs';
 import { loadLiveCatalog } from '../lib/live-catalog.mjs';
 import { catalogResponse } from '../lib/catalog-response.mjs';
+import { config as catalogConfig } from '../netlify/functions/catalog.mjs';
+import { config as fullIndexConfig } from '../netlify/functions/full-index.mjs';
 const response=text=>async()=>new Response(text,{headers:{'Content-Type':'text/x-markdown'}});
+
+test('Netlify routes serve the live index before the bundled static HTML',()=>{
+  assert.equal(catalogConfig.path,'/api/catalog');
+  assert.deepEqual(fullIndexConfig.path,['/full-index.html','/full-index']);
+  assert.equal(fullIndexConfig.preferStatic,false);
+});
 
 test('public source edits update titles, destinations and counts without a build',async()=>{
   const original=await loadLiveCatalog(response(source));

@@ -14,24 +14,6 @@
   node_bundler = "esbuild"
   included_files = ["dist/catalog.json"]
 
-[[redirects]]
-  from = "/api/catalog"
-  to = "/.netlify/functions/catalog"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/full-index.html"
-  to = "/.netlify/functions/full-index"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/full-index"
-  to = "/.netlify/functions/full-index"
-  status = 200
-  force = true
-
 [[headers]]
   for = "/*"
   [headers.values]
