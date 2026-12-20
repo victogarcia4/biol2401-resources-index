@@ -1,6 +1,6 @@
 # BIOL 2401 Resource Guide
 
-An English progressive web app for Dr. Victor Garcia Martinez, Lone Star College-North Harris. Browse 12 chapters, search learning outcomes, and filter slides, video, audio, infographics, optional practice, and protected class activities.
+An English progressive web app for Dr. Victor Garcia Martinez, Lone Star College-North Harris. Browse chapters, search learning outcomes, and filter slides, video, audio, infographics, pre-assessment activities, and protected class activities. Aids to Understanding Words is retained as an additional resource at the end of the index.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Project links:
 
 Netlify is connected directly to this repository. Each push to `main`, including a pull request merged into `main`, triggers a production build and publishes the result to the PWA URL above. The build runs `npm run build && npm run check`; failed builds do not replace the currently published site. GitHub Actions also checks pushes and pull requests independently.
 
-To update the PWA, edit the source files, commit, and push to `main`. You can also edit and commit files directly on GitHub. To update the resource list, edit the source Markdown named below; the Google Doc is not synchronized automatically.
+To update the PWA's code, edit the source files, commit, and push to `main`. You can also edit and commit files directly on GitHub. To update the live resource list, edit the original Google Doc; no Git commit or redeployment is required for resource changes.
 
 The connection uses a read-only repository deploy key and a GitHub push webhook. No Netlify API token is stored in the repository or in GitHub Actions. Production build settings are versioned in `netlify.toml`. Pull request branches are checked by GitHub Actions; the configured push webhook does not request pull request preview deployments.
 
@@ -35,13 +35,13 @@ npm run check
 npx netlify-cli deploy --prod --dir=dist --no-build --site=970f7b3c-80aa-4d68-b0cc-41b74c90fdb9
 ```
 
-Connect this folder's GitHub repository to Netlify. The included `netlify.toml` configures:
+The included `netlify.toml` configures:
 
 - Build command: `npm run build && npm run check`
 - Publish directory: `dist`
 - Node.js: 24
 
-Alternatively, run `npm run build` and upload the **dist folder** to Netlify Drop. No environment variables, backend, database or API keys are needed. HTTPS is required for installation and offline use; localhost is supported for development.
+No API keys, Google credentials, database, or environment-variable setup is required. Netlify Functions provide read-only live resource endpoints and are deployed with the repository. A static-only upload of `dist` provides the saved snapshot, without Google Doc synchronization. HTTPS is required for installation and offline use; localhost is supported for development.
 
 ## Commit to GitHub
 
@@ -59,14 +59,20 @@ The project is versioned in the GitHub repository linked above.
 
 ## Update resources
 
-Edit `BIOL 2401 _ Anatomy & Physiology I Resource Guide.md`, then run:
+Edit the [original Google Doc](https://docs.google.com/document/d/1GoCfk6nvYFYOBjo7RTolLrW0AgTkrm_aLEIX1Oxa0Nw/edit) to update the published resource list. The app checks the public read-only Markdown export on opening, every five minutes while visible, when returning to a visible tab (at most once per minute), and when a connection returns. Netlify can cache the source response for up to one minute, and Google export propagation can add delay. Updates preserve the active search, filters and expanded outcomes. An open accessibility dialog defers background refresh until a later check.
+
+The complete text index also reads the live document when opened, including with JavaScript disabled. The document must remain readable by anyone with its link and retain the course's chapter/SLO structure. No sharing settings were changed to enable this feature.
+
+`lib/catalog.mjs` maps both the original `Extra activities` headings and renamed `Pre-assessment activities` headings to the new interface label. It appends the terminology resource independently so a Doc refresh does not remove that link. Preserve `# Chapter NN: Title` headings, SLO links, slide labels and existing media links. Invalid exports are rejected rather than replacing a usable index.
+
+The checked-in `BIOL 2401 _ Anatomy & Physiology I Resource Guide.md` is the fallback snapshot and is not written back automatically from Google. To refresh that offline baseline in Git, export the Doc as Markdown into that file, then run:
 
 ```sh
 npm run build
 npm run check
 ```
 
-Keep the existing `# Chapter NN: Title` headings, `## Extra activities` sections, bold SLO links, slide labels and media labels. The source Google Doc is not synchronized automatically. Export future revisions to this Markdown file before rebuilding. The parser rejects malformed objectives and the check verifies that every source link is retained.
+Netlify builds also try to capture the current public Doc for the bundled offline baseline. If Google is unavailable, a build uses the checked-in snapshot. The tests verify changed titles/links, additions, deletions, invalid exports, safe HTML rendering and source failure fallbacks. The functions only read the fixed course document; query parameters cannot select another document.
 
 ## Accessibility and privacy
 
@@ -76,7 +82,7 @@ The index stores reading preferences locally. It does not collect scores, analyt
 
 ## Offline and installation
 
-The service worker saves the app shell, catalog, icons, portrait, logo and full text index after the first successful online load. External lessons, media, protected activities and textbook content are not downloaded. Install from the browser's install menu or the Install app button when supported. On iOS, use Share → Add to Home Screen.
+The service worker saves the app shell, catalog, icons, portrait, logo and full text index after the first successful online load. Successful live catalogs are also saved in this browser. Offline use shows the most recent saved live catalog when available, otherwise the build snapshot. The complete text index updates its offline copy after it is visited online. External lessons, media, protected activities and textbook content are not downloaded. Install from the browser's install menu or the Install app button when supported. On iOS, use Share → Add to Home Screen.
 
 A content-derived cache version changes with each build. Updates install in the background and activate after existing app tabs close; reopen the app to use the new offline copy. Network requests prefer current files when online. Keep HTTPS enabled.
 
